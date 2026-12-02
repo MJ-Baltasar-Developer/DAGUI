@@ -44,8 +44,10 @@ Grab the pre-built desktop installer from the **[Releases](../../releases)** pag
 
 | Platform | Installer | Notes |
 | :--- | :--- | :--- |
-| **Windows 10 / 11 (x64)** | `DAGUI_0.0.1_x64-setup.exe` or `DAGUI_0.0.1_x64_en-US.msi` | Double-click to install; uses native WebView2 |
+| **Windows 10 / 11 (x64)** | `DAGUI_0.0.1_x64-setup.exe` or `DAGUI_0.0.1_x64_en-US.msi` | Double-click to install; uses native WebView2 (no admin rights needed for `.exe`) |
 | **macOS (Apple Silicon & Intel)** | `DAGUI_0.0.1_universal.dmg` | Drag **DAGUI** into Applications |
+
+> **Note for Windows Beta Testers (SmartScreen):** Because DAGUI is a new open-source student project and does not yet have a paid commercial Authenticode certificate, Windows Defender SmartScreen may show *"Windows protected your PC"* on first launch. Click **`More info`** → **`Run anyway`** to install. All installers are built transparently from this public repository via [GitHub Actions](../../actions/workflows/release.yml).
 
 ---
 
