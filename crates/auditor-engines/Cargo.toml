@@ -1,0 +1,20 @@
+[package]
+name = "auditor-engines"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+auditor-core = { path = "../auditor-core" }
+auditor-db = { path = "../auditor-db" }
+petgraph.workspace = true
+rayon.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+spdx.workspace = true
+yara-x.workspace = true
+sha2.workspace = true
+flate2.workspace = true
+regex.workspace = true
+tokio.workspace = true

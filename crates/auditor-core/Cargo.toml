@@ -1,0 +1,10 @@
+[package]
+name = "auditor-core"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+petgraph.workspace = true
+serde.workspace = true
+specta.workspace = true

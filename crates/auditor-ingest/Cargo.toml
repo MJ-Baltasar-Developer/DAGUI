@@ -1,0 +1,15 @@
+[package]
+name = "auditor-ingest"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+auditor-core = { path = "../auditor-core" }
+auditor-db = { path = "../auditor-db" }
+cargo-lock.workspace = true
+petgraph.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true

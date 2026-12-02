@@ -1,0 +1,127 @@
+<p align="center">
+  <img src="docs/assets/dagui-banner.jpg" alt="DAGUI — 3D Dependencies Auditor" width="100%" />
+</p>
+
+<h1 align="center">DAGUI — 3D Dependencies Auditor</h1>
+
+<p align="center">
+  <strong>Explore, audit, and secure your project's dependencies in an interactive 3D/2D spatial workspace.</strong><br/>
+  Built with Rust, Tauri v2, React 19, Three.js WebGPU, and embedded SQLite — no external scanners or cloud accounts required.
+</p>
+
+<p align="center">
+  <a href="#-download--install-v001">Download v0.0.1</a> •
+  <a href="#-features">Features</a> •
+  <a href="#-supported-ecosystems">Supported Ecosystems</a> •
+  <a href="docs/DAGUI_CHEATSHEET.md">Quick-Start Cheat Sheet</a> •
+  <a href="#-build-from-source">Build from Source</a>
+</p>
+
+---
+
+## Preview
+
+<p align="center">
+  <img src="docs/assets/dagui-3d-sphere.jpg" alt="DAGUI 3D Sphere Dependency Audit" width="92%" />
+</p>
+
+> **Why DAGUI?** Modern apps routinely pull in hundreds of hidden sub-dependencies. Instead of digging through giant text lockfiles, DAGUI renders your entire dependency tree as an interactive 3D sphere, 2D map, or searchable table—showing **what your code actually uses**, **which packages have security bugs or risky licenses**, and **safer modern alternatives**.
+
+---
+
+## Download & Install (`v0.0.1`)
+
+Grab the pre-built desktop installer from the **[Releases](../../releases)** page:
+
+| Platform | Installer | Notes |
+| :--- | :--- | :--- |
+| **Windows 10 / 11 (x64)** | `DAGUI_0.0.1_x64_en-US.msi` or `DAGUI_0.0.1_x64-setup.exe` | Double-click to install; uses native WebView2 |
+| **macOS (Apple Silicon & Intel)** | `DAGUI_0.0.1_universal.dmg` | Drag **DAGUI** into Applications |
+
+---
+
+## Features
+
+### 1. Three Interactive Views (60 FPS on 10,000+ Packages)
+- **3D View:** Hardware-accelerated Three.js `WebGPURenderer` sphere with importance-weighted concentric shells, smooth hover previews, and 1-click **Chain Isolation** (Gold = *Why is this installed?* • Cyan = *What it pulls in*).
+- **2D Map:** Smooth orthographic flattening for zero-occlusion dependency path tracing.
+- **Table View:** Sortable, searchable table of every package with instant **Show in 3D View** navigation.
+- **Full Mouse, Touch & Gamepad Support:** Works seamlessly on laptops, touchscreens, and handheld PCs (pinch-to-zoom, 2-finger pan, twin-stick orbit/pan).
+
+### 2. Five Audit Lenses
+Switch lenses anytime from the top bar and toggle **Issues Only** to spotlight problems:
+
+| Lens | What It Checks |
+| :--- | :--- |
+| **Usage** | Scans your real source code (OXC for JS/TS, Tree-sitter for Rust/Python/Go) to flag **Used in Code**, **Unused**, and **Not Listed in Config** packages—complete with `file:line` call-sites. |
+| **Security** | Checks **OSV.dev**, **CISA KEV** (actively exploited bugs), and **FIRST EPSS** exploit probability, prioritized by whether your code actually imports the vulnerable package. Supports **1-click Offline Security DB** mirroring in SQLite. |
+| **Behavior** | Embedded pure-Rust **YARA-X** rules separate normal system/network access from suspicious behavior (webhook exfiltration, credential reads, install scripts, external Git/tarball URLs). |
+| **Licenses** | Evaluates **SPDX** expressions against your sharing model (*Closed-Source App*, *Web App / SaaS*, *GPL v2/v3*) and traces copyleft conflicts up the tree. |
+| **Health** | Combines **OpenSSF Scorecard** (`deps.dev`) and **CHAOSS** metrics (`ecosyste.ms`: Maintainer Bus Factor, Years Behind / Libyear, archived/deprecated status) cached 24h in SQLite. |
+
+### 3. Safer Alternatives, Scan History & Compliance Exports
+- **Safer / Modern Alternatives (Anti-Slopsquatting):** Instant built-in replacement suggestions across JS/TS, Rust, Python, and Go, plus live registry-verified peer discovery strictly filtered by age (`≥ 90 days`), adoption, verified source repo, and zero malware advisories.
+- **Compare Past Scans:** Every project scan auto-saves a lightweight SQLite snapshot so you can diff `+ Added`, `- Removed`, version changes, and security bug deltas over time.
+- **1-Click Reports:** Export a spec-compliant **CycloneDX 1.6 SBOM (`*.cdx.json`)** or a grouped **`THIRD_PARTY_LICENSES.txt`** attribution bundle directly from the Report panel.
+
+---
+
+## Supported Ecosystems
+
+| Ecosystem | Supported Manifests & Lockfiles | Source Code Import Scanner |
+| :--- | :--- | :--- |
+| **JavaScript / TypeScript** | `package-lock.json` | Native Rust (`oxc_parser`) |
+| **Rust** | `Cargo.lock` | Native Rust (`tree-sitter-rust`) |
+| **Python** | `uv.lock`, `poetry.lock`, `pyproject.toml`, `requirements.txt` | Native Rust (`tree-sitter-python`) |
+| **Go** | `go.mod` | Native Rust (`tree-sitter-go`) |
+
+*Polyglot repositories (e.g., Rust + npm in the same folder) are auto-detected and switchable via top-bar pills. You can also scan public or private **GitHub repositories** directly without cloning them locally.*
+
+---
+
+## Controls
+
+| Action | Mouse / Keyboard | Touchscreen | Controller / Gamepad |
+| :--- | :--- | :--- | :--- |
+| **Orbit 3D View** | Left-drag | 1-finger drag | Right Stick |
+| **Pan Camera** | Right-drag / Shift + Left-drag | 2-finger drag | Left Stick |
+| **Zoom In / Out** | Scroll wheel | 2-finger pinch | `RT` / `LT` |
+| **Inspect Package** | Left-click dot | Tap dot | Tap or Search |
+| **Clear Selection** | Click empty space or `×` | Tap empty space | `B` button |
+| **Reset Camera** | **Reset Camera** button | **Reset Camera** | `Y` button |
+
+For a full plain-English walkthrough, see **[docs/DAGUI_CHEATSHEET.md](docs/DAGUI_CHEATSHEET.md)**.
+
+---
+
+## Build from Source
+
+### Prerequisites
+- **Node.js 22+** & `npm`
+- **Rust (stable)** + platform build tools (Visual Studio C++ Build Tools on Windows; Xcode CLT on macOS)
+
+### Run in Development
+```bash
+npm install
+npm run tauri dev
+```
+
+### Build Desktop Installer
+```bash
+npm run tauri build
+```
+
+### Run Full Verification Suite
+```bash
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+npm run build
+```
+
+---
+
+## Architecture Highlights
+- **Zero Sidecar Binaries:** All lockfile parsing, AST scanning, YARA-X rules, SPDX evaluation, and SQLite mirroring run natively in a 7-crate Rust workspace (`auditor-core`, `auditor-layout`, `auditor-ingest`, `auditor-usage`, `auditor-engines`, `auditor-db`, `src-tauri`).
+- **Two-Lane IPC:** Typed JSON-RPC via `tauri-specta` + raw zero-copy binary graph streaming via `tauri::ipc::Channel`.
+- **Secure Credential Storage:** Optional GitHub Personal Access Tokens are stored strictly in the OS Credential Manager / Keychain (`keyring`), never in `localStorage` or plaintext files.

@@ -1,0 +1,31 @@
+[package]
+name = "dagui"
+version.workspace = true
+description = "DAGUI — JARVIS-Style 2D/3D Dependencies Auditor"
+authors.workspace = true
+edition.workspace = true
+
+[lib]
+name = "dagui_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+auditor-core = { path = "../crates/auditor-core" }
+auditor-layout = { path = "../crates/auditor-layout" }
+auditor-ingest = { path = "../crates/auditor-ingest" }
+auditor-usage = { path = "../crates/auditor-usage" }
+auditor-engines = { path = "../crates/auditor-engines" }
+auditor-db = { path = "../crates/auditor-db" }
+petgraph.workspace = true
+tauri = { version = "2", features = ["specta"] }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
+specta.workspace = true
+specta-typescript = "=0.0.15"

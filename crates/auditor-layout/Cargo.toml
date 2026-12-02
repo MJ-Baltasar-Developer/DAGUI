@@ -1,0 +1,10 @@
+[package]
+name = "auditor-layout"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+auditor-core = { path = "../auditor-core" }
+petgraph.workspace = true
+rayon.workspace = true
