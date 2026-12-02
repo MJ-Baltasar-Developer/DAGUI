@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="#-download--install-v001">Download v0.0.1</a> •
+  <a href="#-how-to-scan-your-own-local-project">How to Use</a> •
   <a href="#-features">Features</a> •
   <a href="#-supported-ecosystems">Supported Ecosystems</a> •
   <a href="docs/DAGUI_CHEATSHEET.md">Quick-Start Cheat Sheet</a> •
@@ -22,7 +23,15 @@
 ## Preview
 
 <p align="center">
-  <img src="docs/assets/dagui-3d-sphere.jpg" alt="DAGUI 3D Sphere Dependency Audit" width="92%" />
+  <img src="docs/assets/dagui-workspace.jpg" alt="DAGUI Workspace — Left Menu, 3D Sphere, and Right Project Health Report" width="96%" />
+  <br/>
+  <em>Full Workspace: Toggleable Obsidian Menu (left), interactive 3D Dependency Sphere (center), and Midnight-Teal Project Health Report (right).</em>
+</p>
+
+<p align="center">
+  <img src="docs/assets/dagui-immersive-3d.jpg" alt="DAGUI Full-Screen 3D Sphere — 688 Rust Crates" width="96%" />
+  <br/>
+  <em>Immersive 3D Mode: Tuck both side panels away with one click to explore large graphs (688+ packages) across polyglot ecosystems.</em>
 </p>
 
 > **Why DAGUI?** Modern apps routinely pull in hundreds of hidden sub-dependencies. Instead of digging through giant text lockfiles, DAGUI renders your entire dependency tree as an interactive 3D sphere, 2D map, or searchable table—showing **what your code actually uses**, **which packages have security bugs or risky licenses**, and **safer modern alternatives**.
@@ -35,8 +44,29 @@ Grab the pre-built desktop installer from the **[Releases](../../releases)** pag
 
 | Platform | Installer | Notes |
 | :--- | :--- | :--- |
-| **Windows 10 / 11 (x64)** | `DAGUI_0.0.1_x64_en-US.msi` or `DAGUI_0.0.1_x64-setup.exe` | Double-click to install; uses native WebView2 |
+| **Windows 10 / 11 (x64)** | `DAGUI_0.0.1_x64-setup.exe` or `DAGUI_0.0.1_x64_en-US.msi` | Double-click to install; uses native WebView2 |
 | **macOS (Apple Silicon & Intel)** | `DAGUI_0.0.1_universal.dmg` | Drag **DAGUI** into Applications |
+
+---
+
+## How to Scan Your Own Local Project
+
+1. **Launch DAGUI** after installing.
+2. Make sure your project folder has its dependency file ready (for example: `package-lock.json` from `npm install`, `Cargo.lock` from `cargo build`, `go.mod`, `uv.lock`, `poetry.lock`, `pyproject.toml`, or `requirements.txt`).
+3. In the left **Menu** panel (click **`◧ Menu`** at the top if hidden), go to **Open Local Project** and click **`Open Folder`** *(recommended)*:
+   - Select the **root folder** of your project repository (not just a single file) — this lets DAGUI auto-detect **all** languages in your repo (e.g., both `CARGO` and `NPM` tabs at the top) **and** scan your actual source code to see which packages are **Used in Code** vs. **Unused**.
+   - *(Tip: If you only want to inspect a standalone lockfile without source scanning, click **`Open Lockfile`** instead.)*
+4. Open the right **`Report ◨`** panel, pick **How Will You Share This App?** (e.g., *Closed-Source App* or *Web App / SaaS*), and click **`Run Security & Health Scan`** to check:
+   - **Known Security Bugs (CVEs)** & actively exploited warnings
+   - **Suspicious Code Behavior** & auto-run install scripts
+   - **License Compatibility** for your project
+   - **Package Maintenance Health** (abandoned or outdated libraries)
+5. **Explore & Fix:**
+   - Switch lenses in the top bar (**`Usage`** • **`Security`** • **`Behavior`** • **`Licenses`** • **`Health`**) and toggle **`Issues Only`** to spotlight problems.
+   - Click any dot in **3D View** (or switch to **`Table`** view) to see **Why Is This Installed?**, exact **`file:line`** usage in your code, and **Safer / Modern Alternatives**.
+   - Under **Export Reports** in the right panel, click **`Export SBOM (.json)`** or **`Export Licenses (.txt)`** to save ready-to-attach documentation for your thesis or release.
+
+> **Want to check a GitHub repo without downloading it?** Paste `owner/repo` (or any GitHub URL) into **Scan a GitHub Repo** on the left Menu and click **`Scan`**.
 
 ---
 
