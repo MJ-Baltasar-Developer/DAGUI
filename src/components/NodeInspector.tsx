@@ -4,6 +4,7 @@ import type {
   NodeInspectorDetails,
   UsageStatus,
 } from "../bindings";
+import { CloseIcon } from "./Icons";
 
 interface NodeInspectorProps {
   details: NodeInspectorDetails;
@@ -124,8 +125,9 @@ export function NodeInspector({
           type="button"
           onClick={onClose}
           title="Back to Mission Audit Brief (clear isolation)"
+          aria-label="Close package details"
         >
-          &times;
+          <CloseIcon size={14} />
         </button>
       </div>
 

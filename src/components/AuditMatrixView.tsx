@@ -5,6 +5,8 @@ interface AuditMatrixViewProps {
   nodes: NodePickItem[];
   onlyRisky: boolean;
   searchQuery: string;
+  leftOpen: boolean;
+  rightOpen: boolean;
   onSelectNode: (index: number) => void;
   onLocateIn3D: (index: number) => void;
 }
@@ -15,6 +17,8 @@ export function AuditMatrixView({
   nodes,
   onlyRisky,
   searchQuery,
+  leftOpen,
+  rightOpen,
   onSelectNode,
   onLocateIn3D,
 }: AuditMatrixViewProps) {
@@ -60,7 +64,9 @@ export function AuditMatrixView({
   }, [nodes, onlyRisky, searchQuery, sortBy]);
 
   return (
-    <section className="matrix-backdrop">
+    <section
+      className={`matrix-backdrop ${!leftOpen ? "matrix-backdrop-left-closed" : ""} ${!rightOpen ? "matrix-backdrop-right-closed" : ""}`}
+    >
       <div className="matrix-container">
         <div className="matrix-toolbar">
           <div className="matrix-title">

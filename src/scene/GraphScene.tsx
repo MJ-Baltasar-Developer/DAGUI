@@ -87,6 +87,8 @@ export function GraphScene({
 
   const autoRotateRef = useRef(autoRotate);
   autoRotateRef.current = autoRotate;
+  const themeRef = useRef<ResolvedTheme>(theme);
+  themeRef.current = theme;
   const onSelectRef = useRef(onSelectNode);
   onSelectRef.current = onSelectNode;
   const onHoverRef = useRef(onHoverNode);
@@ -127,6 +129,7 @@ export function GraphScene({
   const dummyQuatRef = useRef(new THREE.Quaternion());
   const dummyScaleRef = useRef(new THREE.Vector3());
   const dummyColorRef = useRef(new THREE.Color());
+  const dummyHslRef = useRef({ h: 0, s: 0, l: 0 });
   const raycasterRef = useRef(new THREE.Raycaster());
   const pointerNdcRef = useRef(new THREE.Vector2());
   const rightVecRef = useRef(new THREE.Vector3());
@@ -147,7 +150,7 @@ export function GraphScene({
 
   useEffect(() => {
     scene.background = new THREE.Color(
-      theme === "light" ? "#e8f1fb" : "#040917"
+      theme === "light" ? "#e4edf8" : "#040917"
     );
   }, [scene, theme]);
 
@@ -159,8 +162,8 @@ export function GraphScene({
       fog: false,
     });
     const yFactor = normalWorld.y.abs().clamp(0, 1);
-    const horizonGlow = color(theme === "light" ? "#cfe2f7" : "#0c2142");
-    const deepSpace = color(theme === "light" ? "#f4f8fd" : "#030712");
+    const horizonGlow = color(theme === "light" ? "#c7dbf2" : "#0c2142");
+    const deepSpace = color(theme === "light" ? "#eaf1fa" : "#030712");
     mat.colorNode = mix(horizonGlow, deepSpace, yFactor.pow(0.7));
     return mat;
   }, [theme]);
@@ -548,22 +551,46 @@ export function GraphScene({
     } = graphBuffers;
     if (!imesh || nodeCount === 0) return;
 
+    const isLight = themeRef.current === "light";
     const color = dummyColorRef.current;
+    const hsl = dummyHslRef.current;
     const hasSelection = selectedIndex !== null;
 
     for (let i = 0; i < nodeCount; i++) {
-      if (i === selectedIndex) {
-        color.setHex(0xffffff).multiplyScalar(1.75);
-      } else if (i === hoveredIndex) {
-        color.setHex(0xffffff).multiplyScalar(1.65);
-      } else if (!hasSelection) {
-        color.setHex(colors[i]).multiplyScalar(1.32);
-      } else if (ancestorSet.has(i)) {
-        color.setHex(0xfbbf24).multiplyScalar(1.55); // Gold ancestor path
-      } else if (downstreamSet.has(i)) {
-        color.setHex(0x22d3ee).multiplyScalar(1.4); // Cyan transitive chain
+      if (isLight) {
+        if (i === selectedIndex) {
+          color.setHex(0x0f172a); // Deep obsidian focal highlight
+        } else if (i === hoveredIndex) {
+          color.setHex(0x1d4ed8); // Electric cobalt hover highlight
+        } else if (!hasSelection) {
+          color.setHex(colors[i]);
+          color.getHSL(hsl);
+          color.setHSL(
+            hsl.h,
+            Math.min(1, hsl.s * 1.15),
+            Math.min(0.42, Math.max(0.24, hsl.l * 0.68))
+          );
+        } else if (ancestorSet.has(i)) {
+          color.setHex(0xb45309); // Deep burnt amber ancestor path
+        } else if (downstreamSet.has(i)) {
+          color.setHex(0x0e7490); // Deep ocean teal downstream chain
+        } else {
+          color.setHex(0x94a3b8); // Soft blueprint mist for unrelated nodes
+        }
       } else {
-        color.setHex(colors[i]).multiplyScalar(0.14); // Dim unrelated nodes
+        if (i === selectedIndex) {
+          color.setHex(0xffffff).multiplyScalar(1.75);
+        } else if (i === hoveredIndex) {
+          color.setHex(0xffffff).multiplyScalar(1.65);
+        } else if (!hasSelection) {
+          color.setHex(colors[i]).multiplyScalar(1.32);
+        } else if (ancestorSet.has(i)) {
+          color.setHex(0xfbbf24).multiplyScalar(1.55); // Gold ancestor path
+        } else if (downstreamSet.has(i)) {
+          color.setHex(0x22d3ee).multiplyScalar(1.4); // Cyan transitive chain
+        } else {
+          color.setHex(colors[i]).multiplyScalar(0.14); // Dim unrelated nodes
+        }
       }
       imesh.setColorAt(i, color);
     }
@@ -574,15 +601,27 @@ export function GraphScene({
     if (linesRef.current && edgeCount > 0) {
       const mat = linesRef.current.material as LineBasicNodeMaterial;
       const hasHoverOnly = !hasSelection && hoveredIndex !== null;
-      mat.opacity = hasSelection
-        ? 0.78
-        : hasHoverOnly
-          ? 0.48
-          : edgeCount > 1200
-            ? 0.055
-            : edgeCount > 300
-              ? 0.11
-              : 0.22;
+      if (isLight) {
+        mat.opacity = hasSelection
+          ? 0.84
+          : hasHoverOnly
+            ? 0.56
+            : edgeCount > 1200
+              ? 0.14
+              : edgeCount > 300
+                ? 0.22
+                : 0.36;
+      } else {
+        mat.opacity = hasSelection
+          ? 0.78
+          : hasHoverOnly
+            ? 0.48
+            : edgeCount > 1200
+              ? 0.055
+              : edgeCount > 300
+                ? 0.11
+                : 0.22;
+      }
       const colorAttr = linesRef.current.geometry.getAttribute(
         "color"
       ) as THREE.BufferAttribute | undefined;
@@ -591,9 +630,9 @@ export function GraphScene({
         for (let e = 0; e < edgeCount; e++) {
           const src = edges[e * 2];
           const dst = edges[e * 2 + 1];
-          let r = 0.22;
-          let g = 0.74;
-          let b = 0.97;
+          let r = isLight ? 0.12 : 0.22;
+          let g = isLight ? 0.23 : 0.74;
+          let b = isLight ? 0.37 : 0.97;
 
           if (hasSelection) {
             const onAncestor =
@@ -604,27 +643,27 @@ export function GraphScene({
               downstreamSet.has(dst);
 
             if (onAncestor) {
-              r = 1.0;
-              g = 0.82;
-              b = 0.22;
+              r = isLight ? 0.85 : 1.0;
+              g = isLight ? 0.47 : 0.82;
+              b = isLight ? 0.02 : 0.22;
             } else if (onDownstream) {
-              r = 0.16;
-              g = 0.92;
-              b = 1.0;
+              r = isLight ? 0.03 : 0.16;
+              g = isLight ? 0.57 : 0.92;
+              b = isLight ? 0.7 : 1.0;
             } else {
-              r = 0.04;
-              g = 0.09;
-              b = 0.18;
+              r = isLight ? 0.78 : 0.04;
+              g = isLight ? 0.84 : 0.09;
+              b = isLight ? 0.91 : 0.18;
             }
           } else if (hasHoverOnly) {
             if (src === hoveredIndex || dst === hoveredIndex) {
-              r = 0.35;
-              g = 0.96;
-              b = 1.0;
+              r = isLight ? 0.11 : 0.35;
+              g = isLight ? 0.31 : 0.96;
+              b = isLight ? 0.85 : 1.0;
             } else {
-              r = 0.07;
-              g = 0.18;
-              b = 0.32;
+              r = isLight ? 0.7 : 0.07;
+              g = isLight ? 0.78 : 0.18;
+              b = isLight ? 0.88 : 0.32;
             }
           }
 
@@ -640,6 +679,11 @@ export function GraphScene({
       }
     }
   };
+
+  // Re-tint nodes and edges immediately when toggling Dark <-> Light theme
+  useEffect(() => {
+    applyHighlightColors();
+  }, [theme]);
 
   const rebuildGraphMeshes = () => {
     const group = rootGroupRef.current;
@@ -1024,10 +1068,10 @@ export function GraphScene({
       {/* Ambient spatial telemetry particles */}
       <points geometry={dustGeometry} frustumCulled={false}>
         <pointsMaterial
-          color={theme === "light" ? "#0284c7" : "#38bdf8"}
+          color={theme === "light" ? "#1e40af" : "#38bdf8"}
           size={0.55}
           transparent
-          opacity={theme === "light" ? 0.28 : 0.32}
+          opacity={theme === "light" ? 0.42 : 0.32}
           sizeAttenuation
           depthWrite={false}
         />
@@ -1037,49 +1081,49 @@ export function GraphScene({
       <mesh>
         <icosahedronGeometry args={[22.4, 2]} />
         <meshBasicMaterial
-          color={theme === "light" ? "#0369a1" : "#0ea5e9"}
+          color={theme === "light" ? "#1d4ed8" : "#0ea5e9"}
           wireframe
           transparent
-          opacity={theme === "light" ? 0.09 : 0.055}
+          opacity={theme === "light" ? 0.24 : 0.055}
           depthWrite={false}
         />
       </mesh>
       <mesh>
         <icosahedronGeometry args={[7.6, 2]} />
         <meshBasicMaterial
-          color={theme === "light" ? "#0284c7" : "#38bdf8"}
+          color={theme === "light" ? "#0369a1" : "#38bdf8"}
           wireframe
           transparent
-          opacity={theme === "light" ? 0.11 : 0.075}
+          opacity={theme === "light" ? 0.28 : 0.075}
           depthWrite={false}
         />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[7.5, 7.62, 96]} />
+        <ringGeometry args={[7.5, 7.64, 96]} />
         <meshBasicMaterial
           color={theme === "light" ? "#0284c7" : "#22d3ee"}
           transparent
-          opacity={theme === "light" ? 0.28 : 0.22}
+          opacity={theme === "light" ? 0.52 : 0.22}
           side={THREE.DoubleSide}
           depthWrite={false}
         />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[13.6, 13.72, 128]} />
+        <ringGeometry args={[13.6, 13.74, 128]} />
         <meshBasicMaterial
-          color={theme === "light" ? "#2563eb" : "#38bdf8"}
+          color={theme === "light" ? "#1d4ed8" : "#38bdf8"}
           transparent
-          opacity={theme === "light" ? 0.18 : 0.14}
+          opacity={theme === "light" ? 0.36 : 0.14}
           side={THREE.DoubleSide}
           depthWrite={false}
         />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[22.1, 22.25, 128]} />
+        <ringGeometry args={[22.1, 22.28, 128]} />
         <meshBasicMaterial
-          color={theme === "light" ? "#4f46e5" : "#6366f1"}
+          color={theme === "light" ? "#4338ca" : "#6366f1"}
           transparent
-          opacity={theme === "light" ? 0.14 : 0.11}
+          opacity={theme === "light" ? 0.28 : 0.11}
           side={THREE.DoubleSide}
           depthWrite={false}
         />

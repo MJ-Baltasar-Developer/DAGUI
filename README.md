@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="#-download--install-v002">Download v0.0.2</a> •
+  <a href="#-download--install-v003">Download v0.0.3</a> •
   <a href="#-how-to-scan-your-own-local-project">How to Use</a> •
   <a href="#-features">Features</a> •
   <a href="#-supported-ecosystems">Supported Ecosystems</a> •
@@ -38,14 +38,14 @@
 
 ---
 
-## Download & Install (`v0.0.2`)
+## Download & Install (`v0.0.3`)
 
 Grab the pre-built desktop installer from the **[Releases](../../releases)** page:
 
 | Platform | Installer | Notes |
 | :--- | :--- | :--- |
-| **Windows 10 / 11 (x64)** | `DAGUI_0.0.2_x64-setup.exe` or `DAGUI_0.0.2_x64_en-US.msi` | Double-click to install; uses native WebView2 (no admin rights needed for `.exe`) |
-| **macOS (Apple Silicon & Intel)** | `DAGUI_0.0.2_universal.dmg` | Drag **DAGUI** into Applications |
+| **Windows 10 / 11 (x64)** | `DAGUI_0.0.3_x64-setup.exe` or `DAGUI_0.0.3_x64_en-US.msi` | Double-click to install; uses native WebView2 (no admin rights needed for `.exe`) |
+| **macOS (Apple Silicon & Intel)** | `DAGUI_0.0.3_universal.dmg` | Drag **DAGUI** into Applications |
 
 > **Note for Windows Beta Testers (SmartScreen):** Because DAGUI is a new open-source student project and does not yet have a paid commercial Authenticode certificate, Windows Defender SmartScreen may show *"Windows protected your PC"* on first launch. Click **`More info`** → **`Run anyway`** to install. All installers are built transparently from this public repository via [GitHub Actions](../../actions/workflows/release.yml).
 

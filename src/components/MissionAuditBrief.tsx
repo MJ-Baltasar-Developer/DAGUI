@@ -5,6 +5,7 @@ import type {
   ProjectAuditSummary,
   ScanSnapshotMeta,
 } from "../bindings";
+import { AlertTriangleIcon, CheckIcon, MinusIcon, PlusIcon } from "./Icons";
 
 interface MissionAuditBriefProps {
   summary: ProjectAuditSummary | null;
@@ -149,7 +150,7 @@ export function MissionAuditBrief({
                 >
                   {summary.total_vuln_count} Bugs
                 </span>
-                <span>{openSec.security ? "−" : "+"}</span>
+                <span>{openSec.security ? <MinusIcon size={12} /> : <PlusIcon size={12} />}</span>
               </span>
             </button>
             {openSec.security && (
@@ -208,7 +209,7 @@ export function MissionAuditBrief({
                 >
                   {summary.health_at_risk_count} Risky
                 </span>
-                <span>{openSec.health ? "−" : "+"}</span>
+                <span>{openSec.health ? <MinusIcon size={12} /> : <PlusIcon size={12} />}</span>
               </span>
             </button>
             {openSec.health && (
@@ -254,7 +255,7 @@ export function MissionAuditBrief({
                 >
                   {summary.license_conflict_count} Conflicts
                 </span>
-                <span>{openSec.licenses ? "−" : "+"}</span>
+                <span>{openSec.licenses ? <MinusIcon size={12} /> : <PlusIcon size={12} />}</span>
               </span>
             </button>
             {openSec.licenses && (
@@ -311,7 +312,7 @@ export function MissionAuditBrief({
                 >
                   {summary.install_script_count + summary.git_or_tarball_count} Flags
                 </span>
-                <span>{openSec.hygiene ? "−" : "+"}</span>
+                <span>{openSec.hygiene ? <MinusIcon size={12} /> : <PlusIcon size={12} />}</span>
               </span>
             </button>
             {openSec.hygiene && (
@@ -319,9 +320,17 @@ export function MissionAuditBrief({
                 <div className="brief-check-row">
                   <span>Locked Versions</span>
                   <strong
-                    className={summary.lockfile_pinned ? "txt-ok" : "txt-warn"}
+                    className={`inline-icon-text ${summary.lockfile_pinned ? "txt-ok" : "txt-warn"}`}
                   >
-                    {summary.lockfile_pinned ? "✓ Locked" : "⚠ Unlocked"}
+                    {summary.lockfile_pinned ? (
+                      <>
+                        <CheckIcon size={12} /> Locked
+                      </>
+                    ) : (
+                      <>
+                        <AlertTriangleIcon size={12} /> Unlocked
+                      </>
+                    )}
                   </strong>
                 </div>
                 <div className="brief-check-row">
@@ -356,7 +365,7 @@ export function MissionAuditBrief({
             >
               <span>Compare Past Scans ({snapshots.length})</span>
               <span className="accordion-meta">
-                <span>{openSec.diff ? "−" : "+"}</span>
+                <span>{openSec.diff ? <MinusIcon size={12} /> : <PlusIcon size={12} />}</span>
               </span>
             </button>
             {openSec.diff &&
@@ -465,7 +474,7 @@ export function MissionAuditBrief({
             >
               <span>Export Reports</span>
               <span className="accordion-meta">
-                <span>{openSec.exports ? "−" : "+"}</span>
+                <span>{openSec.exports ? <MinusIcon size={12} /> : <PlusIcon size={12} />}</span>
               </span>
             </button>
             {openSec.exports && (
@@ -502,7 +511,7 @@ export function MissionAuditBrief({
           >
             <span>Installed Dev Tools</span>
             <span className="accordion-meta">
-              <span>{openSec.env ? "−" : "+"}</span>
+              <span>{openSec.env ? <MinusIcon size={12} /> : <PlusIcon size={12} />}</span>
             </span>
           </button>
           {openSec.env && (

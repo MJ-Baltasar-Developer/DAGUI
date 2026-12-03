@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import type * as THREE from "three";
 import { WebGPURenderer } from "three/webgpu";
@@ -12,6 +12,20 @@ import type {
 } from "./bindings";
 import { commands } from "./bindings";
 import { AuditMatrixView } from "./components/AuditMatrixView";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  FileCodeIcon,
+  FolderIcon,
+  GitBranchIcon,
+  MinusIcon,
+  MonitorIcon,
+  MoonIcon,
+  PlusIcon,
+  RotateCcwIcon,
+  SparklesIcon,
+  SunIcon,
+} from "./components/Icons";
 import { MissionAuditBrief } from "./components/MissionAuditBrief";
 import { NodeInspector } from "./components/NodeInspector";
 import { OrbitalCommandBar } from "./components/OrbitalCommandBar";
@@ -100,6 +114,8 @@ export function App() {
   const [selectedSnapshotId, setSelectedSnapshotId] = useState("");
   const [diffReport, setDiffReport] = useState<GraphDiffReport | null>(null);
   const [exportMessage, setExportMessage] = useState<string | null>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const githubInputRef = useRef<HTMLInputElement>(null);
 
   // Resolve System / Dark / Light theme and sync document attribute
   useEffect(() => {
@@ -200,6 +216,38 @@ export function App() {
     },
     [setSelectedNode, setGraphError]
   );
+
+  // Global keyboard shortcuts: Esc clears selection; '/' opens left drawer & focuses search
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target !== null &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable);
+
+      if (e.key === "Escape" && !isTyping) {
+        handleSelectNode(null);
+        return;
+      }
+
+      if (e.key === "/" && !isTyping && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        setHudCollapsed(false);
+        requestAnimationFrame(() => {
+          if (searchInputRef.current) {
+            searchInputRef.current.focus();
+          } else {
+            githubInputRef.current?.focus();
+          }
+        });
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [handleSelectNode]);
 
   const handleLocateIn3D = useCallback(
     (index: number) => {
@@ -592,11 +640,19 @@ export function App() {
                 className={`theme-seg-btn ${themeMode === mode ? "theme-seg-active" : ""}`}
                 onClick={() => setThemeMode(mode)}
               >
-                {mode === "system"
-                  ? "Auto"
-                  : mode === "dark"
-                    ? "Dark"
-                    : "Light"}
+                {mode === "system" ? (
+                  <>
+                    <MonitorIcon size={12} /> Auto
+                  </>
+                ) : mode === "dark" ? (
+                  <>
+                    <MoonIcon size={12} /> Dark
+                  </>
+                ) : (
+                  <>
+                    <SunIcon size={12} /> Light
+                  </>
+                )}
               </button>
             ))}
           </div>
@@ -605,6 +661,7 @@ export function App() {
             <div className="hud-section-label">Scan a GitHub Repo</div>
             <div className="hud-keyring-row">
               <input
+                ref={githubInputRef}
                 type="text"
                 className="hud-input"
                 value={githubInput}
@@ -646,6 +703,7 @@ export function App() {
                 disabled={isLoading}
                 onClick={handleOpenFolder}
               >
+                <FolderIcon size={13} />
                 Open Folder
               </button>
               <button
@@ -654,7 +712,8 @@ export function App() {
                 disabled={isLoading}
                 onClick={handleOpenLockfile}
               >
-                Open Lockfile
+                <FileCodeIcon size={13} />
+                Lockfile
               </button>
             </div>
             <button
@@ -663,6 +722,7 @@ export function App() {
               disabled={isLoading}
               onClick={() => handleLoadSynthetic(10_000)}
             >
+              <SparklesIcon size={13} />
               {isLoading ? "Loading Graph..." : "Load Demo Graph (10k Pkgs)"}
             </button>
           </div>
@@ -692,6 +752,7 @@ export function App() {
                 type="button"
                 onClick={() => requestResetCamera()}
               >
+                <RotateCcwIcon size={12} />
                 Reset Camera
               </button>
               <button
@@ -706,11 +767,12 @@ export function App() {
             {nodeList.length > 0 && (
               <div className="search-wrap">
                 <input
+                  ref={searchInputRef}
                   type="text"
                   className="hud-input"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={`Search ${nodeList.length.toLocaleString()} packages...`}
+                  placeholder={`Search ${nodeList.length.toLocaleString()} packages... (/)`}
                 />
                 {searchMatches.length > 0 && (
                   <div className="search-dropdown">
@@ -787,7 +849,7 @@ export function App() {
                   {hasGithubToken ? "Saved" : "Optional"}
                 </span>
               </span>
-              <span>{showSystemTools ? "−" : "+"}</span>
+              <span>{showSystemTools ? <MinusIcon size={12} /> : <PlusIcon size={12} />}</span>
             </button>
 
             {showSystemTools && (
@@ -840,7 +902,11 @@ export function App() {
           aria-label={hudCollapsed ? "Open Dashboard" : "Close Dashboard"}
         >
           <span className="dashboard-handle-arrow">
-            {hudCollapsed ? "›" : "‹"}
+            {hudCollapsed ? (
+              <ChevronRightIcon size={15} />
+            ) : (
+              <ChevronLeftIcon size={15} />
+            )}
           </span>
         </button>
       </div>
@@ -888,12 +954,71 @@ export function App() {
           </div>
         )}
 
+      {/* Empty-State Mission Launch Card (disappears once a graph loads) */}
+      {!graphSummary && !isLoading && viewMode !== "matrix" && (
+        <div className="empty-launch-overlay">
+          <div className="empty-launch-card">
+            <div>
+              <div className="empty-launch-kicker">
+                DAGUI // 3D Dependencies Auditor
+              </div>
+              <div className="empty-launch-title">
+                Initialize Dependency Telemetry
+              </div>
+              <p className="empty-launch-desc">
+                Inspect lockfiles, trace AST source imports, audit offline OSV
+                vulnerabilities &amp; licenses — 100% locally with zero code
+                upload.
+              </p>
+            </div>
+
+            <div className="empty-launch-actions">
+              <button
+                type="button"
+                className="hud-button hud-button-primary"
+                onClick={handleOpenFolder}
+              >
+                <FolderIcon size={13} />
+                Open Project Folder
+              </button>
+              <button
+                type="button"
+                className="hud-button"
+                onClick={() => handleLoadSynthetic(10_000)}
+              >
+                <SparklesIcon size={13} />
+                Load 10k Demo Sphere
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className="hud-button"
+              onClick={() => {
+                setHudCollapsed(false);
+                requestAnimationFrame(() => githubInputRef.current?.focus());
+              }}
+            >
+              <GitBranchIcon size={13} />
+              Scan a GitHub Repository
+            </button>
+
+            <div className="empty-launch-footer">
+              <span>JS/TS &bull; Rust &bull; Python &bull; Go</span>
+              <strong>SQLite WAL Offline DB</strong>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Tabular Audit Matrix View (when viewMode === "matrix") */}
       {viewMode === "matrix" && (
         <AuditMatrixView
           nodes={nodeList}
           onlyRisky={onlyRisky}
           searchQuery={searchQuery}
+          leftOpen={!hudCollapsed}
+          rightOpen={!rightCollapsed}
           onSelectNode={(idx) => handleSelectNode(idx, false)}
           onLocateIn3D={handleLocateIn3D}
         />
@@ -911,7 +1036,11 @@ export function App() {
           aria-label={rightCollapsed ? "Open Right Panel" : "Close Right Panel"}
         >
           <span className="dashboard-handle-arrow">
-            {rightCollapsed ? "‹" : "›"}
+            {rightCollapsed ? (
+              <ChevronLeftIcon size={15} />
+            ) : (
+              <ChevronRightIcon size={15} />
+            )}
           </span>
         </button>
 
@@ -982,7 +1111,7 @@ export function App() {
       {viewMode !== "matrix" && (
         <div className="nav-hint">
           Drag / R-Stick: Orbit &bull; 2-Finger / Right-drag / L-Stick: Pan &bull;
-          Pinch / Scroll / LT-RT: Zoom &bull; Tap / Click: Inspect
+          Pinch / Scroll / LT-RT: Zoom &bull; Click: Inspect &bull; Esc: Clear &bull; /: Search
         </div>
       )}
 

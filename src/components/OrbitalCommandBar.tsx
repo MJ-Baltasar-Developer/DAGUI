@@ -1,5 +1,13 @@
 import type { AuditLens, DiscoveredLockfile } from "../bindings";
 import type { ViewMode } from "../store/useAuditorStore";
+import {
+  AlertTriangleIcon,
+  CubeIcon,
+  MapIcon,
+  PanelLeftIcon,
+  PanelRightIcon,
+  TableIcon,
+} from "./Icons";
 
 interface OrbitalCommandBarProps {
   polyglotLockfiles: DiscoveredLockfile[];
@@ -83,7 +91,8 @@ export function OrbitalCommandBar({
             onClick={onToggleLeft}
             title="Show or hide the left Menu panel"
           >
-            ◧ Menu
+            <PanelLeftIcon size={13} />
+            Menu
           </button>
           <button
             type="button"
@@ -91,7 +100,8 @@ export function OrbitalCommandBar({
             onClick={onToggleRight}
             title="Show or hide the right Report / Details panel"
           >
-            {hasSelectedNode ? "Details ◨" : "Report ◨"}
+            {hasSelectedNode ? "Details" : "Report"}
+            <PanelRightIcon size={13} />
           </button>
         </div>
 
@@ -133,6 +143,13 @@ export function OrbitalCommandBar({
               className={`orbital-tab ${viewMode === mode ? "orbital-tab-active" : ""}`}
               onClick={() => onChangeViewMode(mode)}
             >
+              {mode === "3d" ? (
+                <CubeIcon size={13} />
+              ) : mode === "2d" ? (
+                <MapIcon size={13} />
+              ) : (
+                <TableIcon size={13} />
+              )}
               {label}
             </button>
           ))}
@@ -164,6 +181,7 @@ export function OrbitalCommandBar({
             onClick={onToggleOnlyRisky}
             title="Dim safe packages and highlight only ones with warnings or issues"
           >
+            <AlertTriangleIcon size={12} />
             Issues Only
           </button>
         </div>
